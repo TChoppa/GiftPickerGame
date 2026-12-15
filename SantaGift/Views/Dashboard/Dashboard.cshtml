@@ -95,7 +95,16 @@
             text-align: center;
         }
 
+        #participantsTableContainer.participants-scroll {
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
             #modalUsersTable thead th {
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                background: #fff;
                 color: black;
                 font-weight: bold;
                 text-align: center;
@@ -152,51 +161,63 @@
     </div>
     <h2 class="text-center mt-4 "></h2>
     <br /><Br />
-    <div class="container d-flex justify-content-center mt-5">
-        <div class="col-md-5 glass p-4">
+    <div class="container-fluid mt-5 px-4">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-5">
+                <div class="glass p-4 h-100">
+                    <h4 class="text-center text-info mb-4">ADD PARTICIPANT</h4>
 
-            <h4 class="text-center text-info mb-4">ADD PARTICIPANT</h4>
+                    <form id="registerForm">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-12">
+                                <label class="form-label" for="Name">Employee Name</label>
+                                <input type="text" id="Name" class="form-control" required minlength="3" maxlength="50" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="EmployeeId">Employee ID</label>
+                                <input type="text" id="EmployeeId" class="form-control" required minlength="1" maxlength="20" pattern="[A-Za-z0-9]+" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="AddressType">Address</label>
+                                <select id="AddressType" class="form-select">
+                                    <option value="Office" selected>Office</option>
+                                    <option value="Custom">Custom</option>
+                                </select>
+                                <div class="mt-3 d-none" id="customAddressGroup">
+                                    <label class="form-label" for="CustomAddress">Custom Address</label>
+                                    <input type="text" id="CustomAddress" class="form-control" maxlength="250" />
+                                </div>
+                            </div>
+                        </div>
 
-            <form id="registerForm">
-                <div class="mb-3">
-                    <label class="form-label">Participant</label>
-                    <input type="text" id="Name" class="form-control" required minlength="3" maxlength="20" />
+                        <span id="msgError" class="text-danger"></span>
+                        <span id="msgSuccess" class="text-success"></span>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="@Url.Action("PlayGame", "PlayGame")" class="glow-btn text-black">Back</a>
+                            <button id="btnSave" class="glow-btn" style="color:deepskyblue">Save</button>
+                        </div>
+                    </form>
                 </div>
+            </div>
 
-                <span id="msgError" class="text-danger"></span>
-                <span id="msgSuccess" class="text-success"></span>
-
-                <div class="d-flex justify-content-between mt-4">
-                    <a href="@Url.Action("PlayGame", "PlayGame")" class="glow-btn text-black">Back</a>
-                    <button id="btnSave" class="glow-btn" style="color:deepskyblue">Save</button>
-                    <a href="#" id="listParticipants" class="glow-btn text-warning">View</a>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL -->
-    <div class="modal fade" id="participantsModal">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content shadow-lg rounded-4">
-
-                <div class="modal-header">
-                    <h5 class="modal-title text-warning">PARTICIPANTS</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-                    <table class="table table-hover" id="modalUsersTable">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Edit</th>
-                                <th>Delete</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-
+            <div class="col-12 col-lg-7">
+                <div class="glass p-4 h-100">
+                    <h4 class="text-center text-warning mb-4">PARTICIPANTS</h4>
+                    <div class="table-responsive" id="participantsTableContainer">
+                        <table class="table table-hover" id="modalUsersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Employee ID</th>
+                                    <th>Address</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                     <div id="playMessage" class="text-center text-danger"></div>
                 </div>
             </div>
@@ -204,32 +225,48 @@
     </div>
 
     <script>
+        function escapeHtml(value) {
+            return $("<div>").text(value ?? "").html();
+        }
+
+        $("#AddressType").on("change", function () {
+            const isCustom = $(this).val() === "Custom";
+            $("#customAddressGroup").toggleClass("d-none", !isCustom);
+            $("#CustomAddress").prop("required", isCustom);
+            if (!isCustom) $("#CustomAddress").val("");
+        });
+
+        function updateParticipantsScroll() {
+            const participantCount = $("#modalUsersTable tbody tr").length;
+            $("#participantsTableContainer").toggleClass("participants-scroll", participantCount > 10);
+        }
+
         function GetParticipants() {
             $("#modalUsersTable tbody").empty();
 
             $.get("/Dashboard/GetParticipants", function (response) {
                 if (response.success === false) {
                     $("#playMessage").text(response.message);
+                    updateParticipantsScroll();
                     return;
                 }
 
                 $.each(response, function (i, user) {
                     $("#modalUsersTable tbody").append(`
                         <tr data-id="${user.id}">
-                            <td>${user.name}</td>
+                            <td>${escapeHtml(user.name)}</td>
+                            <td>${escapeHtml(user.employeeId)}</td>
+                            <td>${escapeHtml(user.address)}</td>
                             <td><button class="btn btn-sm btn-outline-primary editBtn"><i class="fas fa-edit"></i></button></td>
                             <td><button class="btn btn-sm btn-outline-danger deleteBtn"><i class="fas fa-trash"></i></button></td>
                         </tr>
                     `);
                 });
+                updateParticipantsScroll();
             });
         }
 
-        $("#listParticipants").click(function (e) {
-            e.preventDefault();
-            new bootstrap.Modal("#participantsModal").show();
-            GetParticipants();
-        });
+        GetParticipants();
 
         $("#btnSave").click(function (e) {
             e.preventDefault();
@@ -238,10 +275,17 @@
                 return;
             }
 
-            $.post("/Dashboard/AddParticipant", { name: $("#Name").val() }, function (res) {
+            $.post("/Dashboard/AddParticipant", {
+                name: $("#Name").val(),
+                employeeId: $("#EmployeeId").val(),
+                addressType: $("#AddressType").val(),
+                customAddress: $("#CustomAddress").val()
+            }, function (res) {
                 if (res.success) {
                     $("#msgSuccess").text(res.message).fadeIn().delay(2000).fadeOut();
-                    $("#Name").val("");
+                    $("#Name, #EmployeeId, #CustomAddress").val("");
+                    $("#AddressType").val("Office").trigger("change");
+                    GetParticipants();
                 } else {
                     $("#msgError").text(res.message).fadeIn().delay(2000).fadeOut();
                 }
@@ -252,10 +296,16 @@
             let row = $(this).closest("tr");
             var currentName = row.find("td:first").text();
             $.post("/Dashboard/DeleteParticipant", { id: row.data("id") }, function (res) {
-                if (res.success) row.remove();          
+                if (res.success) {
+                    row.remove();
+                    updateParticipantsScroll();
+                }
             });
              $.post("/Dashboard/DeleteParticipantViews", { name: currentName }, function (res) {
-                if (res.success) row.remove();
+                if (res.success) {
+                    row.remove();
+                    updateParticipantsScroll();
+                }
             });
         });
          $("#modalUsersTable").on("click", ".editBtn", function () {

@@ -56,52 +56,40 @@ namespace SantaGift.Controllers
 
          }
 
-        public IActionResult Login(Register model)
+        [HttpPost]
+        public IActionResult Login(string employeeId)
         {
-            try
+            if (string.IsNullOrWhiteSpace(employeeId))
             {
-                if (model != null)
-                {
-                    HttpContext.Session.Remove("isAdmin"); 
-                    HttpContext.Session.Remove("isUser");
-                    var isAdminPasswordCheck = _dbContext.registers.Where(x => x.Password == model.Password && x.UserName == model.UserName).FirstOrDefault();
-                    var isUserPasswordCheck = _dbContext.registers.Where(x => x.UserPassword == model.Password && x.UserName == model.UserName).FirstOrDefault();
-                    if (isAdminPasswordCheck != null)
-                        HttpContext.Session.SetString("isAdmin", "true");
-                    if (isUserPasswordCheck != null)
-                        HttpContext.Session.SetString("isUser", "true");
-
-                    var isValidAdmin = _dbContext.registers.Where(x => x.UserName == model.UserName && x.Password == model.Password).FirstOrDefault();
-                    var isValidUser = _dbContext.registers.Where(x => x.UserName == model.UserName && x.UserPassword == model.Password).FirstOrDefault();
-
-                    if (isValidAdmin != null)
-                    {
-                        HttpContext.Session.SetString("UserName", isValidAdmin.UserName);
-                        return Json(new { success = true, message = "Login Admin successfully", redirectUrl = Url.Action("PlayGame", "PlayGame") });
-                      
-                    }
-                    else if(isValidUser != null)
-                    {
-                        HttpContext.Session.SetString("UserName", isValidUser.UserName);
-                        return Json(new { success = true, message = "Login User successfully", redirectUrl = Url.Action("PlayGame", "PlayGame") });
-
-                    }
-                    else
-                    {
-                        return Json(new { success = false, message = "No Records Found , Kindly Register " });
-                    }
-
-                }
-                else
-                {
-                    return Json(new { success = false, message = "Invalid Request" });
-                }
+                return Json(new { success = false, message = "Enter your Employee ID." });
             }
-            catch(Exception ex)
+
+            employeeId = employeeId.Trim();
+            HttpContext.Session.Clear();
+
+            if (employeeId == "1234")
             {
-                return Json(new { success = false, message = ex.Message });
+                HttpContext.Session.SetString("isAdmin", "true");
+                HttpContext.Session.SetString("UserName", employeeId);
+                return Json(new { success = true, message = "Admin login successful", redirectUrl = Url.Action("PlayGame", "PlayGame") });
             }
-                
+
+            var employee = _dbContext.Participants
+                .Where(x => x.EmployeeId == employeeId)
+                .Select(x => new { x.Name, x.UseName })
+                .FirstOrDefault();
+
+            if (employee == null)
+            {
+                return Json(new { success = false, message = "Employee ID not found. Contact your admin." });
+            }
+
+            HttpContext.Session.SetString("isUser", "true");
+            HttpContext.Session.SetString("UserName", employee.UseName);
+            HttpContext.Session.SetString("EmployeeId", employeeId);
+            HttpContext.Session.SetString("EmployeeName", employee.Name);
+
+            return Json(new { success = true, message = "Login successful", redirectUrl = Url.Action("PlayGame", "PlayGame") });
         }
     }
 }

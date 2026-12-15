@@ -17,44 +17,18 @@
                     <h4 class="mb-0 text-center text-black-50">SIGN-IN</h4>
                 </div>
                 <div class="card-body">
-                    <form id="registerForm">
+                    <form id="loginForm">
                         <div class="form-group mb-3">
-                            <label for="UserName" class="text-black-50">USERNAME</label>
-                            <input type="text" id="UserName" name="UserName"
+                            <label for="EmployeeId" class="text-black-50">EMPLOYEE ID</label>
+                            <input type="text" id="EmployeeId" name="employeeId"
                                    class="form-control text-black"
-                                   required minlength="3" maxlength="20"
-                                   pattern="[A-Za-z0-9]+" />
-                        </div>
-                        <div class="form-group mb-3">
-                            <label for="Password" class="text-black-50">PASSWORD</label>
-                            <input type="password" id="AdminPassword" name="Password"
-                                   class="form-control text-black"
-                                   required minlength="6" />
-                        </div>
-                        <div class="form-group mb-3 d-none" id="userPasswordHide">
-                            <label for="Password" class="text-black-50">USER PASSWORD</label>
-                            <input type="password" id="UserPassword" name="Password"
-                                   class="form-control text-black"
-                                    minlength="6" />
+                                   required maxlength="20" pattern="[A-Za-z0-9]+" />
                         </div>
                         <div class="mt-3">
                             <span id="msg" class="text-danger"></span>
                         </div>
-                        <div class="d-flex justify-content-center" id="loginHide">                          
+                        <div class="d-flex justify-content-center">
                             <button type="submit" id="btnLogin" class="btn btn-info">Login</button>
-                        </div>
-                        <div class="d-flex justify-content-center d-none" id="registerHide">
-                            <button type="button" id="btnRegister" class="btn btn-info">Register</button>
-                        </div>
-
-                        <br />
-                        <div class="d-flex justify-content-center" id="promptRegister">
-                            Kindly Register your deatils 
-                            <a  href ="#" id="btnRegisterHide"> Register</a>
-                        </div>
-                        <div class="d-flex justify-content-center d-none" id="promptLogin">
-                            Kindly Login with your Registered deatils
-                            <a href="#" id="btnLoginHide"> Login</a>
                         </div>
                     </form> 
                 </div> 
@@ -66,119 +40,21 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
-
-                  $("#btnRegisterHide").click(function () {
-            $("#UserName").val("");
-            $("#AdminPassword").val("");
-            $("#UserPassword").val("");
-
-            $("#userPasswordHide").removeClass("d-none"); // SHOW
-            $("#msg").text("");
-
-            $("#loginHide").addClass("d-none");
-            $("#registerHide").removeClass("d-none");
-            $("#promptLogin").removeClass("d-none");
-            $("#promptRegister").addClass("d-none");
-        });
-
-
-                   $("#btnLoginHide").click(function () {
-            $("#UserName").val("");
-            $("#AdminPassword").val("");
-            $("#UserPassword").val("");
-
-            $("#userPasswordHide").addClass("d-none"); // HIDE
-            $("#msg").text("");
-
-            $("#loginHide").removeClass("d-none");
-            $("#registerHide").addClass("d-none");
-            $("#promptRegister").removeClass("d-none");
-            $("#promptLogin").addClass("d-none");
-        });
-
-
-
-            // Register
-            $("#btnRegister").click(function () {
-                debugger;
-                         
-               var form = document.getElementById("registerForm");
-               if (!form.checkValidity()) {
-               form.reportValidity(); // show browser validation messages
-            return;
-        }
-               // $("#userPasswordHide").removeClass("d-none");
-                $.ajax({
-                    url: "/SantaHome/Register",
-                    type: "POST",
-                    data: {
-                        UserName: $("#UserName").val(),
-                        Password: $("#AdminPassword").val(),
-                        UserPassword : $("#UserPassword").val()
-                    },
-                    success: function (response) {
-                        debugger;
-                         
-                        if (response.success) {
-                            $("#UserName").val("")
-                         $("#AdminPassword").val("")
-                          $("#UserPassword").val("")
-                            alert(response.message);
-                        } else {
-                                 $("#msg")
-                                .removeClass("text-success")
-                                .addClass("text-danger")
-                                .text(response.message)
-                                .stop(true, true)
-                                .fadeIn(200)
-                                .delay(5000)
-                                .fadeOut(600);
-
-                        }
-                    },
-                    error: function () {
-                        alert("Error during registration.");
-                    }
-                });
-            });
-
-            // Login
-            $("#btnLogin").click(function (event) {
-                event.preventDefault();
-               var form = document.getElementById("registerForm");
-               if (!form.checkValidity())
-               {
-                form.reportValidity(); // show browser validation messages
+        $("#loginForm").on("submit", function (event) {
+            event.preventDefault();
+            if (!this.checkValidity()) {
+                this.reportValidity();
                 return;
-                }
-               
+            }
 
-                $.ajax({
-                    url: "/SantaHome/Login",
-                    type: "POST",
-                    data: {
-                        UserName: $("#UserName").val(),
-                        Password: $("#AdminPassword").val() ,
-                        UserPassword : $("#UserPassword").val()
-                    },
-                    success: function (response) {                
-                        if (response.success) {                      
-                           alert(response.message);
-                            window.location.href = response.redirectUrl; // Redirect to dashboard
-                        } else {
-                            $("#msg").text(response.message) .stop(true, true)
-                        .fadeIn(200)
-                        .delay(4000)   // stays for 3 seconds
-                        .fadeOut(600);
-                           // alert(response.message); // Invalid credentials
-                        }
-                         
-                    },
-                    error: function () {
-                        alert("Error during login.");
-                    }
-                });
+            $.post("/SantaHome/Login", { employeeId: $("#EmployeeId").val() }, function (response) {
+                if (response.success) {
+                    window.location.href = response.redirectUrl;
+                } else {
+                    $("#msg").text(response.message);
+                }
+            }).fail(function () {
+                $("#msg").text("Unable to log in. Please try again.");
             });
         });
     </script>

@@ -17,6 +17,8 @@ namespace SantaGift.Controllers
 
         public IActionResult SpinWheel()
         {
+            ViewBag.EmployeeName = HttpContext.Session.GetString("EmployeeName") ?? string.Empty;
+            ViewBag.IsEmployee = HttpContext.Session.GetString("isUser") == "true";
             return View();
         }
     }

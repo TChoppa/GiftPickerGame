@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SantaGift.Models
 {
@@ -10,5 +11,7 @@ namespace SantaGift.Models
         public string Picker { get; set; } = string.Empty;
         public string UseName { get; set; } = string.Empty;
         public bool isParticipant { get; set; }
+        [Column(TypeName = "decimal(18, 2)")]
+        public decimal? GiftPrice { get; set; }
     }
 }

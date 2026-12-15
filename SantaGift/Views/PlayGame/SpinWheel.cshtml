@@ -16,9 +16,11 @@
     <style>
         body {
             min-height: 100vh;
+            margin: 0;
             font-family: 'Segoe UI', system-ui, sans-serif;
             color: #1f2937;
-            background: radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.45), transparent 40%), radial-gradient(circle at 80% 30%, rgba(199, 210, 254, 0.45), transparent 50%), radial-gradient(circle at 60% 80%, rgba(254, 215, 170, 0.35), transparent 50%), linear-gradient(135deg, #f8fafc, #eef2f7, #f1f5f9);
+            background: radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.45), transparent 40%), radial-gradient(circle at 80% 30%, rgba(199, 210, 254, 0.45), transparent 50%), radial-gradient(circle at 60% 80%, rgba(254, 215, 170, 0.25), transparent 50%), linear-gradient(135deg, #f8fafc, #eef2f7, #f1f5f9);
+            background-size: auto;
             background-attachment: fixed;
         }
 
@@ -26,13 +28,60 @@
 
 
 
+        .holiday-decor {
+            position: fixed;
+            z-index: 0;
+            font-size: clamp(2.5rem, 8vw, 5.5rem);
+            opacity: .3;
+            pointer-events: none;
+            filter: drop-shadow(0 5px 8px rgba(37, 99, 145, .2));
+        }
+
+        .decor-top-left {
+            top: 3%;
+            left: 3%;
+            transform: rotate(-14deg);
+        }
+
+        .decor-top-right {
+            top: 4%;
+            right: 3%;
+            transform: rotate(12deg);
+        }
+
+        .decor-bottom-left {
+            bottom: 3%;
+            left: 3%;
+            transform: rotate(10deg);
+        }
+
+        .decor-bottom-right {
+            right: 3%;
+            bottom: 3%;
+            transform: rotate(-12deg);
+        }
+
         .page-center {
+            position: relative;
+            z-index: 1;
             min-height: 100vh;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 14px;
+            padding: 28px 16px;
+            overflow: hidden;
+        }
+
+        .wheel-heading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: min(94vw, 680px);
+            margin-bottom: 4px;
         }
 
         /* Razor-safe keyframes */
@@ -68,18 +117,6 @@
             }
         }
 
-        #Name {
-            font-size: 1.4rem; /* smaller, more professional size */
-            font-weight: 600; /* semi-bold, not too heavy */
-            color: #2c3e50; /* dark slate for readability */
-            background: linear-gradient(90deg, #e0e0e0, #f5f5f5); /* subtle gray gradient */
-            padding: 6px 12px; /* lighter padding */
-            border-radius: 6px; /* softer corners */
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15); /* lighter shadow */
-            display: inline-block;
-            opacity: 0.9; /* slight transparency for elegance */
-        }
-
         @@keyframes sparkle {
             0% {
                 text-shadow: 0 0 5px gold;
@@ -95,84 +132,169 @@
         }
 
         #title {
-            font-size: 3.5rem;
+            isolation: isolate;
+            position: relative;
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            padding: 8px clamp(36px, 7vw, 72px);
+            border: 1px solid rgba(255, 255, 255, .48);
+            border-radius: 18px 18px 24px 24px;
+            background: linear-gradient(135deg, rgba(70, 130, 180, .78), rgba(103, 158, 204, .62));
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            box-shadow: 0 18px 45px rgba(24, 58, 91, .28), inset 0 0 22px rgba(255, 255, 255, .38);
+            color: #fff;
+            font-size: clamp(1.35rem, 4.2vw, 2.7rem);
+            line-height: 1.15;
             font-weight: 900;
-            /* color: #ff4757; */
-            color: black;
-            animation: floatBlink 2s infinite;
+            text-align: center;
+            white-space: nowrap;
+            text-shadow: 0 2px 8px rgba(22, 61, 93, .6);
+        }
+
+        #title::before,
+        #title::after {
+            position: absolute;
+            top: 18px;
+            z-index: -1;
+            width: 54px;
+            height: 54px;
+            content: "";
+            background: linear-gradient(135deg, rgba(70, 130, 180, .9), rgba(39, 91, 137, .92));
+            border: 1px solid rgba(255, 255, 255, .45);
+        }
+
+        #title::before {
+            left: -20px;
+            clip-path: polygon(0 0, 100% 0, 72% 45%, 100% 100%, 0 82%, 25% 44%);
+        }
+
+        #title::after {
+            right: -20px;
+            clip-path: polygon(0 0, 100% 0, 75% 44%, 100% 82%, 0 100%, 28% 45%);
+            transform: scaleX(-1);
         }
 
         .wheel-container {
             position: relative;
-            width: 420px;
-            height: 420px;
+            box-sizing: border-box;
+            width: min(78vw, 420px);
+            aspect-ratio: 1;
             padding: 10px;
-            border-radius: 20px;
-            background: rgba(255,255,255,0.06);
-            backdrop-filter: blur(12px);
-            box-shadow: 0 0 50px rgba(255,255,255,.15);
+            border: 5px solid rgba(255, 255, 255, .78);
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(179, 218, 245, .88), rgba(70, 130, 180, .82));
+            box-shadow: 0 10px 0 rgba(35, 83, 124, .62), 0 18px 30px rgba(30, 74, 112, .28), inset 0 0 0 4px rgba(255, 255, 255, .5), inset 0 0 0 8px rgba(70, 130, 180, .35);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+        }
+
+        .wheel-container::before {
+            position: absolute;
+            inset: 7px;
+            z-index: 2;
+            border: 2px solid rgba(255, 255, 255, .82);
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 2px rgba(55, 109, 155, .42);
+            content: "";
+            pointer-events: none;
         }
 
         canvas {
+            display: block;
             width: 100%;
-            height: 100%;           
-            border-radius: 16px;
+            height: 100%;
+            border-radius: 50%;
         }
 
-        /* Arrow INSIDE */
         .arrow-inside {
-            top: -2px;
             position: absolute;
+            top: -9px;
             left: 50%;
-            transform: translateX(-50%);
+            z-index: 20;
             width: 0;
             height: 0;
-            border-left: 18px solid transparent;
-            border-right: 18px solid transparent;
-            border-top: 30px solid black; /* 🔁 SHAPE INVERTED */
-            animation: arrowPulse 1.2s infinite;
-            z-index: 20;
+            border-top: 38px solid #397fb4;
+            border-right: 22px solid transparent;
+            border-bottom: 0;
+            border-left: 22px solid transparent;
+            filter: drop-shadow(0 3px 0 #24557d) drop-shadow(0 2px 3px rgba(28, 65, 98, .35));
+            transform: translateX(-50%);
         }
-
-
 
         #centerBtn {
             position: absolute;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%);
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: radial-gradient(circle, black, #c0392b);
-            border: 3px solid white;
-            box-shadow: 0 0 25px rgba(255,71,87,.9);
-            cursor: pointer;
             z-index: 15;
-            /* Center the play icon */
             display: flex;
+            width: 52px;
+            height: 52px;
             align-items: center;
             justify-content: center;
-            /* Icon styling */
-            color: white;
-            font-size: 20px;
+            border: 4px solid rgba(255, 255, 255, .82);
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .78), rgba(70, 130, 180, .92));
+            box-shadow: 0 0 0 4px rgba(70, 130, 180, .68), 0 5px 14px rgba(24, 58, 91, .35), inset 0 2px 8px rgba(255, 255, 255, .8);
+            color: #fff;
+            font-size: 19px;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: filter .2s ease, scale .2s ease;
+        }
+
+        #centerBtn:hover {
+            filter: brightness(1.08);
+            scale: 1.08;
+        }
+
+        #centerBtn:focus-visible {
+            outline: 4px solid #8a4023;
+            outline-offset: 5px;
+        }
+
+        .winner-card {
+            width: min(90vw, 370px);
+            min-height: 92px;
+            box-sizing: border-box;
+            padding: 12px 18px;
+            border: 1px solid rgba(255, 255, 255, .72);
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .54), rgba(186, 230, 253, .48));
+            backdrop-filter: blur(24px) saturate(170%);
+            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            box-shadow: 0 18px 45px rgba(24, 58, 91, .24), inset 0 0 22px rgba(255, 255, 255, .58);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px) scale(.98);
+            transition: opacity .5s ease, transform .5s ease;
+        }
+
+        .winner-card.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .winner-label {
+            color: #3977a5;
+            font-size: 1.15rem;
+            font-weight: 800;
         }
 
         #winnerBox {
-            font-size: 30px;
+            color: #285d87;
+            font-size: clamp(1.5rem, 4vw, 2rem);
             font-weight: 900;
-            opacity: 0;
-            animation: winnerGlow 1.2s infinite;
-            transition: opacity .8s ease;
+            line-height: 1.15;
             text-align: center;
         }
 
         #Name {
-            font-size: 30px;
-            font-weight: 900;
-            opacity: 0;
-            animation: winnerGlow 1.2s infinite;
-            transition: opacity .8s ease;
+            margin-top: 5px;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.35;
             text-align: center;
         }
 
@@ -203,36 +325,119 @@
             font-weight: 600;
         }
 
+        #winnerAddress {
+            color: #000;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 8px;
+            opacity: 0;
+            text-align: center;
+            transition: opacity .8s ease;
+        }
+
+        #minimumGiftNotice {
+            width: min(86vw, 430px);
+            height: 38px;
+            box-sizing: border-box;
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 255, 255, .76);
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .58), rgba(186, 230, 253, .58));
+            backdrop-filter: blur(18px) saturate(170%);
+            -webkit-backdrop-filter: blur(18px) saturate(170%);
+            box-shadow: 0 10px 25px rgba(24, 58, 91, .15), inset 0 1px 0 rgba(255, 255, 255, .9);
+            color: #24577f;
+            font-size: .95rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        @@media (max-width: 576px) {
+            .page-center {
+                gap: 12px;
+                padding: 20px 12px;
+            }
+
+            #title {
+                padding-right: 30px;
+                padding-left: 30px;
+                font-size: clamp(1.2rem, 5.2vw, 1.8rem);
+            }
+
+            #title::before,
+            #title::after {
+                width: 38px;
+                height: 42px;
+            }
+
+            #title::before {
+                left: -14px;
+            }
+
+            #title::after {
+                right: -14px;
+            }
+
+            .wheel-container {
+                width: min(86vw, 380px);
+            }
+
+            #centerBtn {
+                width: 46px;
+                height: 46px;
+                font-size: 17px;
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
     </style>
 </head>
 
 <body>
 
+    <div class="holiday-decor decor-top-left" aria-hidden="true">🎁</div>
+    <div class="holiday-decor decor-top-right" aria-hidden="true">✨</div>
+    <div class="holiday-decor decor-bottom-left" aria-hidden="true">✨</div>
+    <div class="holiday-decor decor-bottom-right" aria-hidden="true">🎁</div>
     <div class="page-center">
-        <h1 id="title">🎁 Name Picker 🎁</h1>
-        <br />
+        <header class="wheel-heading">
+            <h2 id="title">🎁 Name Picker 🎁</h2>
+            <marquee id="minimumGiftNotice" behavior="scroll" direction="right" scrollamount="5">Minimum gift value for the picker: ₹1,000</marquee>
+        </header>
         <div class="wheel-container">
             <canvas id="wheel" width="400" height="400"></canvas>
             <div class="arrow-inside"></div>
-            <div id="centerBtn">
-                <i class="fas fa-play"></i>
-            </div>
+            <button type="button" id="centerBtn" aria-label="Spin the wheel">
+                <i class="fas fa-play" aria-hidden="true"></i>
+            </button>
         </div>
         <div class="form-group mb-3">
-            
+            @{ bool isEmployee = ViewBag.IsEmployee is bool value && value; }
             <input type="text" id="UserName" name="UserName"
                    class="form-control text-center"
                    placeholder="Enter Your Name"
-                   required minlength="3" maxlength="20"
-                   pattern="[A-Za-z0-9]+" />
+                   value="@ViewBag.EmployeeName"
+                   readonly="@(isEmployee ? "readonly" : null)"
+                   required minlength="3" maxlength="50"
+                   pattern="[A-Za-z0-9 ]+" />
             <div class="mt-3 d-none hideMsg">
                 <span id="msg" class="text-danger"></span>
             </div>
         </div>
-        <div id="winnerBox"></div>
-        <div>
-            <span id="Name"></span>
-        </div>
+        <section class="winner-card" aria-live="polite" aria-atomic="true">
+            <div class="winner-label">Winner</div>
+            <div id="winnerBox"></div>
+            <div id="Name"></div>
+            <div id="winnerAddress"></div>
+        </section>
 
     </div>
    
@@ -249,14 +454,20 @@
                 let giftSponsers = [];
 
                 let angle = 0;
-                let speed = 0;
                 let spinning = false;
                 let winnerIndex = null;
 
                 const canvas = document.getElementById("wheel");
                 const ctx = canvas.getContext("2d");
 
-                const colors = ["#FF6B6B", "#FFD93D", "#6BCB77", "#4D96FF", "#9D4EDD"];
+                const colors = [
+                    { base: "#d8759b", highlight: "#ffe2ee", shadow: "#8f3d61" },
+                    { base: "#62b98a", highlight: "#e2ffed", shadow: "#347653" },
+                    { base: "#9580cf", highlight: "#eee7ff", shadow: "#5c4a91" },
+                    { base: "#dc656c", highlight: "#ffe3e5", shadow: "#8e3740" },
+                    { base: "#55aaa5", highlight: "#dcfffb", shadow: "#326e70" },
+                    { base: "#6398d0", highlight: "#e2f1ff", shadow: "#3b5f91" }
+                ];
 
                 // LOAD DATA
                 $.get("/Dashboard/GetParticipants", d => participantsView = d);
@@ -284,74 +495,134 @@
                             ctx.beginPath();
                             ctx.moveTo(cx, cy);
                             ctx.arc(cx, cy, r, angle + i * slice, angle + (i + 1) * slice);
-                            ctx.fillStyle = colors[i % colors.length];
+
+                            const segmentColor = colors[i % colors.length];
+                            const segmentGradient = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+                            segmentGradient.addColorStop(0, segmentColor.highlight);
+                            segmentGradient.addColorStop(0.3, segmentColor.base);
+                            segmentGradient.addColorStop(0.76, segmentColor.base);
+                            segmentGradient.addColorStop(1, segmentColor.shadow);
+                            ctx.fillStyle = segmentGradient;
                             ctx.fill();
 
-                            ctx.strokeStyle = "#fff";
+                            ctx.save();
+                            ctx.clip();
+                            const gloss = ctx.createRadialGradient(cx - 70, cy - 95, 4, cx - 40, cy - 70, 250);
+                            gloss.addColorStop(0, "rgba(255, 255, 255, .48)");
+                            gloss.addColorStop(0.48, "rgba(255, 255, 255, .14)");
+                            gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+                            ctx.fillStyle = gloss;
+                            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+                            ctx.restore();
+
+                            ctx.lineWidth = 2;
+                            ctx.strokeStyle = "rgba(255, 255, 255, .9)";
                             ctx.stroke();
 
                             ctx.save();
                             ctx.translate(cx, cy);
                             ctx.rotate(angle + i * slice + slice / 2);
-                            ctx.fillStyle = "white";
+                            ctx.fillStyle = "#fff";
+                            ctx.shadowColor = "rgba(29, 43, 61, .8)";
+                            ctx.shadowBlur = 5;
                             ctx.font = isWinner ? "bold 16px Arial" : "bold 14px Arial";
-                            ctx.fillText(p.name, 22, 6);
+                            ctx.fillText(p.name, 66, 6);
                             ctx.restore();
                         });
                     }
 
-                    angle += speed;
+                    ctx.save();
+                    const bulbColors = ["#fff", "#ffb8d2", "#b9ffd2", "#d5c3ff", "#ff9da8", "#a9f1e7"];
+                    for (let i = 0; i < 24; i++) {
+                        const lightAngle = (i / 24) * Math.PI * 2;
+                        const lightX = cx + Math.cos(lightAngle) * 190;
+                        const lightY = cy + Math.sin(lightAngle) * 190;
+                        const pulse = (Math.sin(performance.now() / 280 + i * .8) + 1) / 2;
+                        const bulbColor = bulbColors[i % bulbColors.length];
+                        ctx.beginPath();
+                        ctx.arc(lightX, lightY, 3.5 + pulse * 1.5, 0, Math.PI * 2);
+                        ctx.shadowColor = bulbColor;
+                        ctx.shadowBlur = 7 + pulse * 13;
+                        ctx.fillStyle = bulbColor;
+                        ctx.fill();
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = "rgba(55, 109, 155, .55)";
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
                     requestAnimationFrame(drawWheel);
                 }
-                function findWinner() {
 
-                const slice = (2 * Math.PI) / spinParticipants.length;
+                function escapeHtml(value) {
+                    return $("<div>").text(value ?? "").html();
+                }
 
-                // Normalize angle
-                let normalizedAngle = angle % (2 * Math.PI);
-                if (normalizedAngle < 0) normalizedAngle += 2 * Math.PI;
+                function showWinner(winner, sponser) {
+                    const selectedIndex = spinParticipants.findIndex(p => p.id === winner.id);
+                    winnerIndex = selectedIndex;
+                    const winnerColor = colors[selectedIndex % colors.length].base;
 
-                // Arrow is at TOP (12 o'clock)
-                const arrowAngle = (3 * Math.PI) / 2;
+                    $(".winner-card").addClass("show");
 
-                // Calculate index based on arrow
-                winnerIndex = Math.floor(
-                    ((arrowAngle - normalizedAngle + 2 * Math.PI) % (2 * Math.PI)) / slice
-                );
+                    $("#winnerBox")
+                        .text(winner.name)
+                        .css({ color: winnerColor });
 
-                const winner = spinParticipants[winnerIndex];
-                const winnerColor = colors[winnerIndex % colors.length];
+                    $("#Name")
+                        .html(`<span class="giver-name-bold">${escapeHtml(sponser)}</span>
+                            <span class="giver-name">(Gift Sponsor) --&gt; </span>
+                            ${escapeHtml(winner.name)}
+                            <span class="giver-name"> (Gift Picker)</span>`)
+                        .css({ opacity: 1, color: winnerColor });
 
-                $("#winnerBox")
-                    .html(`🎉 ${winner.name} 🎉`)
-                    .css({ opacity: 1, color: winnerColor });
+                    $("#winnerAddress")
+                        .text(`Address: ${winner.address || "Office"}`)
+                        .css("opacity", 1);
 
-                const val = $("#UserName").val();
+                    confetti({ particleCount: 200, spread: 120, origin: { y: 0.3 } });
+                    $("#centerBtn").hide();
+                }
 
-                        $("#Name")
-                            .html(`<span class="giver-name-bold">${val}</span>
-                                <span class="giver-name">(Gift Sponser) --> </span>
-                                ${winner.name}
-                                <span class="giver-name"> ( Gift Picker)</span>`)
-                            .css({ opacity: 1 , color: winnerColor});
+                function spinToWinner(winner, sponser, wheelParticipants) {
+                    spinParticipants = wheelParticipants;
+                    const targetIndex = spinParticipants.findIndex(p => p.id === winner.id);
+                    if (targetIndex < 0) {
+                        spinning = false;
+                        $("#msg").text("The selected picker is no longer available. Reload the page and try again.");
+                        $(".hideMsg").removeClass("d-none");
+                        return;
+                    }
 
+                    const slice = (2 * Math.PI) / spinParticipants.length;
+                    const arrowAngle = (3 * Math.PI) / 2;
+                    const targetAngle = ((arrowAngle - (targetIndex + 0.5) * slice) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                    const currentAngle = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                    const rotation = 8 * 2 * Math.PI + ((targetAngle - currentAngle + 2 * Math.PI) % (2 * Math.PI));
+                    const startAngle = angle;
+                    const startTime = performance.now();
+                    const duration = 6500;
 
-                confetti({ particleCount: 200, spread: 120, origin: { y: 0.3 } });
+                    function animate(now) {
+                        const progress = Math.min((now - startTime) / duration, 1);
+                        const easedProgress = 1 - Math.pow(1 - progress, 4);
+                        angle = startAngle + rotation * easedProgress;
 
-                // Backend logic (unchanged)
-                $.post("/Dashboard/DeleteParticipantView", { Id: winner.id });
-                AddSponsers(val, winner.name);
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                            return;
+                        }
 
-               // loadParticipants();
-                $("#centerBtn").hide();
-            }
-              
+                        angle = startAngle + rotation;
+                        spinning = false;
+                        showWinner(winner, sponser);
+                    }
 
-                function AddSponsers(value1, value2) {
-                    $.post("/Dashboard/AddSponsers", { sponser: value1, picker: value2 });
+                    requestAnimationFrame(animate);
                 }
 
                 $("#centerBtn").click(function () {
+                    if (spinning) return;
 
                     if (!participantsView.length) {
                         $(".hideMsg").removeClass("d-none");
@@ -395,6 +666,8 @@
                         return;
                     }
 
+                    const giftPrice = 1000;
+
                   // if(Participants.length==1)
                   // {
                   //      $("#Name").html(`Gift Picker : 🎉 ${participants[0].name} 🎉`).css({
@@ -406,12 +679,11 @@
                   //   return;
                   // }
 
-                    // 🔥 REMOVE ENTERED NAME FROM SPIN LIST
-                    spinParticipants = participants.filter(p =>
+                    const localCandidates = participants.filter(p =>
                         p.name.toLowerCase() !== val.toLowerCase()
                     );
 
-                    if (!spinParticipants.length) {
+                    if (!localCandidates.length) {
                         $(".hideMsg").removeClass("d-none");
                         $("#msg").text("No valid participants left to spin");
                         return;
@@ -419,24 +691,25 @@
 
                     $(".hideMsg").addClass("d-none");
                     $("#UserName").prop("disabled", true);
-
-                    if (spinning) return;
-
-                    winnerIndex = null;
                     spinning = true;
-                    speed = 0.45;
+                    winnerIndex = null;
 
-                    setTimeout(() => {
-                        const slow = setInterval(() => {
-                            speed -= 0.012;
-                            if (speed <= 0) {
-                                clearInterval(slow);
-                                speed = 0;
-                                spinning = false;
-                                findWinner();
-                            }
-                        }, 80);
-                    }, Math.random() * 2000 + 2000);
+                    $.post("/Dashboard/ClaimWinner", { sponser: val, giftPrice: giftPrice }, function (response) {
+                        if (!response.success) {
+                            spinning = false;
+                            $("#UserName").prop("disabled", false);
+                            $(".hideMsg").removeClass("d-none");
+                            $("#msg").text(response.message || "Unable to reserve a picker. Please try again.");
+                            return;
+                        }
+
+                        spinToWinner(response.winner, val, response.wheelParticipants);
+                    }).fail(function () {
+                        spinning = false;
+                        $("#UserName").prop("disabled", false);
+                        $(".hideMsg").removeClass("d-none");
+                        $("#msg").text("Unable to reserve a picker. Please try again.");
+                    });
                 });
 
                 loadParticipants();

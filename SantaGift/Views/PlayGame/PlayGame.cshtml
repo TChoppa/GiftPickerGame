@@ -393,6 +393,8 @@
                             <tr>
                                 <th>Sponser</th>
                                 <th>Picker</th>
+                                <th>Picker Address</th>
+                                <th>Gift Value</th>
                                 <th>Delete</th>
                             </tr>
                         </thead>
@@ -429,6 +431,10 @@
             $("#playMessage").hide();
 
          }
+        function escapeHtml(value) {
+            return $("<div>").text(value ?? "").html();
+        }
+
         function GetParticipants() {
             $("#modalUsersTable tbody").empty();
             $("#playMessage").text("");
@@ -446,8 +452,10 @@
                     $.each(response, function (i, user) {
                         $("#modalUsersTable tbody").append(
                             `<tr data-id="${user.id}">
-                                <td>${user.sponser}</td>
-                                <td>${user.picker}</td>
+                                <td>${escapeHtml(user.sponser)}</td>
+                                <td>${escapeHtml(user.picker)}</td>
+                                <td>${escapeHtml(user.address || "Office")}</td>
+                                <td>${user.giftPrice == null ? "—" : `₹${Number(user.giftPrice).toLocaleString("en-IN")}`}</td>
                                 <td>
                                <button class="btn btn-sm btn-outline-danger deleteBtn">
                                     <i class="fas fa-trash"></i>
