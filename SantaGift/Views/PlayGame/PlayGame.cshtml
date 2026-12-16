@@ -45,7 +45,6 @@
                                 <th>Sponsor</th>
                                 <th>Picker</th>
                                 <th>Picker address</th>
-                                <th>Gift value</th>
                                 <th class="actions">Delete</th>
                             </tr>
                         </thead>
@@ -101,7 +100,6 @@
                                     <td><strong>${escapeHtml(user.sponser)}</strong></td>
                                     <td>${escapeHtml(user.picker)}</td>
                                     <td><span class="gp-chip ${chip}" title="${escapeHtml(address)}">${escapeHtml(address)}</span></td>
-                                    <td><span class="gp-chip gold">${user.giftPrice == null ? "—" : `₹${Number(user.giftPrice).toLocaleString("en-IN")}`}</span></td>
                                     <td class="actions">
                                         <button class="gp-icon-btn danger deleteBtn" aria-label="Delete"><i class="fas fa-trash"></i></button>
                                     </td>
