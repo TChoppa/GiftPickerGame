@@ -449,9 +449,7 @@
             $(document).ready(function () {
 
                 let participants = [];
-                let spinParticipants = []; // 🔥 filtered list
-                let participantsView = [];
-                let giftSponsers = [];
+                let spinParticipants = [];
 
                 let angle = 0;
                 let spinning = false;
@@ -468,10 +466,6 @@
                     { base: "#55aaa5", highlight: "#dcfffb", shadow: "#326e70" },
                     { base: "#6398d0", highlight: "#e2f1ff", shadow: "#3b5f91" }
                 ];
-
-                // LOAD DATA
-                $.get("/Dashboard/GetParticipants", d => participantsView = d);
-                $.get("/Dashboard/GetGiftSponsers", d => giftSponsers = d);
 
                 function loadParticipants() {
                     $.get("/Dashboard/GetParticipantsView", function (data) {
@@ -560,8 +554,8 @@
 
                 function showWinner(winner, sponser) {
                     const selectedIndex = spinParticipants.findIndex(p => p.id === winner.id);
-                    winnerIndex = selectedIndex;
-                    const winnerColor = colors[selectedIndex % colors.length].base;
+                    winnerIndex = selectedIndex >= 0 ? selectedIndex : null;
+                    const winnerColor = colors[Math.max(selectedIndex, 0) % colors.length].base;
 
                     $(".winner-card").addClass("show");
 
@@ -624,12 +618,6 @@
                 $("#centerBtn").click(function () {
                     if (spinning) return;
 
-                    if (!participantsView.length) {
-                        $(".hideMsg").removeClass("d-none");
-                        $("#msg").text("Participants are still loading...");
-                        return;
-                    }
-
                     let val = $("#UserName").val().trim();
                     if (!val) {
                         $(".hideMsg").removeClass("d-none");
@@ -637,32 +625,6 @@
                         .fadeIn(200)
                         .delay(4000)   // stays for 3 seconds
                         .fadeOut(600);;;
-                        return;
-                    }
-
-                    const exists = participantsView.some(p =>
-                        p.name && p.name.toLowerCase() === val.toLowerCase()
-                    );
-
-                    const sponserExists = giftSponsers.some(x =>
-                        x.sponser && x.sponser.toLowerCase() === val.toLowerCase()
-                    );
-
-                    if (!exists) {
-                        $(".hideMsg").removeClass("d-none");
-                        $("#msg").text("Name not found in participants list").stop(true, true)
-                        .fadeIn(200)
-                        .delay(4000)   // stays for 3 seconds
-                        .fadeOut(600);;;
-                        return;
-                    }
-
-                    if (sponserExists) {
-                        $(".hideMsg").removeClass("d-none");
-                        $("#msg").text("Already Participated in The Game").stop(true, true)
-                        .fadeIn(200)
-                        .delay(4000)   // stays for 3 seconds
-                        .fadeOut(600);
                         return;
                     }
 
@@ -679,16 +641,6 @@
                   //   return;
                   // }
 
-                    const localCandidates = participants.filter(p =>
-                        p.name.toLowerCase() !== val.toLowerCase()
-                    );
-
-                    if (!localCandidates.length) {
-                        $(".hideMsg").removeClass("d-none");
-                        $("#msg").text("No valid participants left to spin");
-                        return;
-                    }
-
                     $(".hideMsg").addClass("d-none");
                     $("#UserName").prop("disabled", true);
                     spinning = true;
@@ -700,6 +652,14 @@
                             $("#UserName").prop("disabled", false);
                             $(".hideMsg").removeClass("d-none");
                             $("#msg").text(response.message || "Unable to reserve a picker. Please try again.");
+                            return;
+                        }
+
+                        if (response.alreadyPlayed) {
+                            spinning = false;
+                            $(".hideMsg").removeClass("d-none");
+                            $("#msg").text("Already Participated in The Game");
+                            showWinner(response.winner, val);
                             return;
                         }
 

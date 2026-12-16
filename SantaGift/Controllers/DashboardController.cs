@@ -154,11 +154,30 @@ namespace SantaGift.Controllers
                 return Json(new { success = false, message = "Your name is not in this team's participant list." });
             }
 
-            var alreadyPlayed = _dbContext.GiftSponsers
-                .Any(x => x.UseName == teamId && x.Sponser == sponser);
-            if (alreadyPlayed)
+            var previousResult = _dbContext.GiftSponsers
+                .Where(x => x.UseName == teamId && x.Sponser == sponser)
+                .OrderByDescending(x => x.Id)
+                .Select(x => new { x.Picker, x.GiftPrice })
+                .FirstOrDefault();
+            if (previousResult != null)
             {
-                return Json(new { success = false, message = "You have already participated in the game." });
+                var previousWinner = _dbContext.Participants
+                    .Where(x => x.UseName == teamId && x.Name == previousResult.Picker)
+                    .Select(x => new { x.Id, x.Name, x.Address })
+                    .FirstOrDefault();
+
+                return Json(new
+                {
+                    success = true,
+                    alreadyPlayed = true,
+                    winner = new
+                    {
+                        id = previousWinner?.Id ?? 0,
+                        name = previousResult.Picker,
+                        address = previousWinner?.Address ?? "Office"
+                    },
+                    giftPrice = previousResult.GiftPrice
+                });
             }
 
             var candidates = lockedParticipants
