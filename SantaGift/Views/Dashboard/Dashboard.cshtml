@@ -1,232 +1,100 @@
 ﻿@model IEnumerable<SantaGift.Models.Participants>
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Team";
 }
 
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+<div class="row g-4 align-items-start pt-3">
+    <div class="col-12 col-lg-5 col-xl-4">
+        <section class="gp-card">
+            <div class="gp-eyebrow">Team setup</div>
+            <h2 class="gp-title">Add participant</h2>
 
-    <!-- JS -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-
-    <style>
-        /* ================= BACKGROUND ================= */
-        body {
-            min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            color: #1f2937;
-            background: radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.45), transparent 45%), radial-gradient(circle at 80% 30%, rgba(199, 210, 254, 0.45), transparent 50%), radial-gradient(circle at 60% 80%, rgba(254, 215, 170, 0.35), transparent 50%), linear-gradient(135deg, #f8fafc, #eef2f7, #f1f5f9);
-            background-attachment: fixed;
-        }
-
-
-
-
-        /* ================= GLASS CORE ================= */
-        .glass {
-            background: rgba(255,255,255,0.14);
-            backdrop-filter: blur(28px) saturate(180%);
-            -webkit-backdrop-filter: blur(28px) saturate(180%);
-            border: 1px solid rgba(255,255,255,0.3);
-            box-shadow: 0 25px 70px rgba(0,0,0,0.45), inset 0 0 25px rgba(255,255,255,0.22);
-            position: relative;
-            border-radius: 22px;
-        }
-
-            .glass::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                border-radius: inherit;
-                background: linear-gradient(120deg, rgba(255,255,255,0.45), rgba(255,255,255,0.08) 35%, rgba(255,255,255,0.02));
-                pointer-events: none;
-            }
-
-        /* ================= BUTTON GLOW ================= */
-        .glow-btn {
-            background: rgba(255,255,255,0.14);
-            border: 1px solid rgba(255,255,255,0.28);
-            color: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 14px 35px rgba(0,0,0,0.35), inset 0 0 14px rgba(255,255,255,0.2);
-            transition: all 0.35s ease;
-        }
-
-            .glow-btn:hover {
-                transform: translateY(-2px) scale(1.05);
-                box-shadow: 0 0 20px rgba(100,180,255,0.8), 0 18px 55px rgba(0,0,0,0.5);
-            }
-
-        /* ================= MODAL ================= */
-        .modal-content {
-            background: rgba(255,255,255,0.14);
-            backdrop-filter: blur(30px) saturate(180%);
-            border-radius: 22px;
-            border: 1px solid rgba(255,255,255,0.3);
-            box-shadow: 0 30px 80px rgba(0,0,0,0.1), inset 0 0 30px rgba(255,255,255,0.22);
-        }
-
-            .modal-content::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                border-radius: inherit;
-                background: linear-gradient(120deg, rgba(255,255,255,0.45), rgba(255,255,255,0.05) 35%, rgba(255,255,255,0.02));
-                pointer-events: none;
-            }
-
-        /* ================= TABLE ================= */
-        #modalUsersTable {
-            width: 100%;
-            background: rgba(255,255,255,0.12);
-            backdrop-filter: blur(20px);
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        #participantsTableContainer.participants-scroll {
-            max-height: 560px;
-            overflow-y: auto;
-        }
-
-            #modalUsersTable thead th {
-                position: sticky;
-                top: 0;
-                z-index: 1;
-                background: #fff;
-                color: black;
-                font-weight: bold;
-                text-align: center;
-            }
-
-            #modalUsersTable tbody tr:hover {
-                background: rgba(255,255,255,0.15);
-            }
-
-            #modalUsersTable td {
-                color: black;
-                vertical-align: middle;
-            }
-
-        /* ================= MESSAGES ================= */
-        #msgError, #msgSuccess {
-            display: block;
-            margin-top: 8px;
-            font-weight: 600;
-            
-        }
-        #msgError{
-            color: #ff4d4d; /* keep Bootstrap danger color */
-            font-weight: 600;
-            /* Neon glow */
-            text-shadow: 0 0 4px rgba(255, 77, 77, 0.9), 0 0 10px rgba(255, 77, 77, 0.7), 0 0 18px rgba(255, 77, 77, 0.55);
-        }
-        #msgSuccess{
-            color: #00e68a; /* slightly softer green */
-            font-weight: 600;
-            /* Soft neon glow (reduced intensity) */
-            text-shadow: 0 0 2px rgba(0, 255, 153, 0.6), 0 0 6px rgba(0, 255, 153, 0.4);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: center; /* centers horizontally */
-            align-items: center; /* centers vertically */
-            position: relative; /* keep button positioning intact */
-            border-bottom: 1px solid rgba(255,255,255,0.25);
-        }
-            /* Move the close button to the right without affecting the centering */
-            .modal-header .btn-close {
-                position: absolute;
-                right: 15px;
-            }
-
-    </style>
-</head>
-
-<body>
-    <div>
-
-    </div>
-    <h2 class="text-center mt-4 "></h2>
-    <br /><Br />
-    <div class="container-fluid mt-5 px-4">
-        <div class="row g-4 align-items-start">
-            <div class="col-12 col-lg-5">
-                <div class="glass p-4 h-100">
-                    <h4 class="text-center text-info mb-4">ADD PARTICIPANT</h4>
-
-                    <form id="registerForm">
-                        <div class="row g-3 align-items-start">
-                            <div class="col-12">
-                                <label class="form-label" for="Name">Employee Name</label>
-                                <input type="text" id="Name" class="form-control" required minlength="3" maxlength="50" />
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label" for="EmployeeId">Employee ID</label>
-                                <input type="text" id="EmployeeId" class="form-control" required minlength="1" maxlength="20" pattern="[A-Za-z0-9]+" />
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label" for="AddressType">Address</label>
-                                <select id="AddressType" class="form-select">
-                                    <option value="Office" selected>Office</option>
-                                    <option value="Custom">Custom</option>
-                                </select>
-                                <div class="mt-3 d-none" id="customAddressGroup">
-                                    <label class="form-label" for="CustomAddress">Custom Address</label>
-                                    <input type="text" id="CustomAddress" class="form-control" maxlength="250" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <span id="msgError" class="text-danger"></span>
-                        <span id="msgSuccess" class="text-success"></span>
-
-                        <div class="d-flex justify-content-between mt-4">
-                            <a href="@Url.Action("PlayGame", "PlayGame")" class="glow-btn text-black">Back</a>
-                            <button id="btnSave" class="glow-btn" style="color:deepskyblue">Save</button>
-                        </div>
-                    </form>
+            <form id="registerForm" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="Name">Employee name</label>
+                    <input type="text" id="Name" class="form-control" placeholder="e.g. Asha Menon"
+                           required minlength="3" maxlength="50" autocomplete="off" />
                 </div>
-            </div>
-
-            <div class="col-12 col-lg-7">
-                <div class="glass p-4 h-100">
-                    <h4 class="text-center text-warning mb-4">PARTICIPANTS</h4>
-                    <div class="table-responsive" id="participantsTableContainer">
-                        <table class="table table-hover" id="modalUsersTable">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Employee ID</th>
-                                    <th>Address</th>
-                                    <th>Edit</th>
-                                    <th>Delete</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+                <div class="mb-3">
+                    <label class="form-label" for="EmployeeId">Employee ID</label>
+                    <input type="text" id="EmployeeId" class="form-control" placeholder="e.g. EMP1042"
+                           required minlength="1" maxlength="20" pattern="[A-Za-z0-9]+" autocomplete="off" />
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="AddressType">Delivery address</label>
+                    <select id="AddressType" class="form-select">
+                        <option value="Office" selected>🏢 Office</option>
+                        <option value="Custom">📍 Custom address</option>
+                    </select>
+                    <div class="mt-3 d-none" id="customAddressGroup">
+                        <label class="form-label" for="CustomAddress">Custom address</label>
+                        <input type="text" id="CustomAddress" class="form-control" placeholder="House, street, city" maxlength="250" />
                     </div>
-                    <div id="playMessage" class="text-center text-danger"></div>
                 </div>
-            </div>
-        </div>
+
+                <div id="msgError" class="gp-alert error" role="alert"></div>
+                <div id="msgSuccess" class="gp-alert success" role="status"></div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a href="@Url.Action("PlayGame", "PlayGame")" class="gp-btn gp-btn-ghost">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button id="btnSave" type="submit" class="gp-btn gp-btn-primary flex-grow-1">
+                        <i class="fas fa-plus"></i> Save participant
+                    </button>
+                </div>
+            </form>
+
+            <p class="gp-muted small mt-4 mb-0">
+                <i class="fas fa-shield-heart me-1"></i>
+                Everyone is guaranteed a unique giftee, and no one picks themselves.
+            </p>
+        </section>
     </div>
 
+    <div class="col-12 col-lg-7 col-xl-8">
+        <section class="gp-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="gp-eyebrow">Your team</div>
+                    <h2 class="gp-title m-0">Participants</h2>
+                </div>
+                <span class="gp-chip sky" id="participantCount">0 members</span>
+            </div>
+
+            <div class="gp-table-wrap" id="participantsTableContainer">
+                <table class="gp-table" id="modalUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Employee ID</th>
+                            <th>Address</th>
+                            <th class="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="gp-empty d-none">
+                <i class="fas fa-user-group"></i>
+                No participants yet. Add your first teammate on the left.
+            </div>
+            <div id="playMessage" class="gp-alert error text-center"></div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
     <script>
+        const avatarColors = ["#f43f5e", "#f59e0b", "#22c55e", "#0ea5e9", "#8b5cf6", "#ec4899", "#14b8a6", "#6366f1"];
+
         function escapeHtml(value) {
             return $("<div>").text(value ?? "").html();
+        }
+
+        function initials(name) {
+            return (name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
         }
 
         $("#AddressType").on("change", function () {
@@ -239,6 +107,9 @@
         function updateParticipantsScroll() {
             const participantCount = $("#modalUsersTable tbody tr").length;
             $("#participantsTableContainer").toggleClass("participants-scroll", participantCount > 10);
+            $("#participantCount").text(`${participantCount} ${participantCount === 1 ? "member" : "members"}`);
+            $("#emptyState").toggleClass("d-none", participantCount > 0);
+            $("#modalUsersTable thead").toggleClass("d-none", participantCount === 0);
         }
 
         function GetParticipants() {
@@ -252,13 +123,17 @@
                 }
 
                 $.each(response, function (i, user) {
+                    const address = user.address || "Office";
+                    const chip = address === "Office" ? "office" : "custom";
                     $("#modalUsersTable tbody").append(`
                         <tr data-id="${user.id}">
-                            <td>${escapeHtml(user.name)}</td>
-                            <td>${escapeHtml(user.employeeId)}</td>
-                            <td>${escapeHtml(user.address)}</td>
-                            <td><button class="btn btn-sm btn-outline-primary editBtn"><i class="fas fa-edit"></i></button></td>
-                            <td><button class="btn btn-sm btn-outline-danger deleteBtn"><i class="fas fa-trash"></i></button></td>
+                            <td class="gp-person" data-initials="${escapeHtml(initials(user.name))}" style="--avatar:${avatarColors[i % avatarColors.length]}">${escapeHtml(user.name)}</td>
+                            <td class="gp-muted">${escapeHtml(user.employeeId)}</td>
+                            <td><span class="gp-chip ${chip}" title="${escapeHtml(address)}">${escapeHtml(address)}</span></td>
+                            <td class="actions">
+                                <button class="gp-icon-btn editBtn" aria-label="Edit name"><i class="fas fa-pen"></i></button>
+                                <button class="gp-icon-btn danger deleteBtn" aria-label="Delete"><i class="fas fa-trash"></i></button>
+                            </td>
                         </tr>
                     `);
                 });
@@ -268,12 +143,14 @@
 
         GetParticipants();
 
-        $("#btnSave").click(function (e) {
+        $("#registerForm").on("submit", function (e) {
             e.preventDefault();
-            if (!registerForm.checkValidity()) {
-                registerForm.reportValidity();
+            if (!this.checkValidity()) {
+                this.reportValidity();
                 return;
             }
+
+            $("#msgError, #msgSuccess").stop(true, true).text("").removeAttr("style");
 
             $.post("/Dashboard/AddParticipant", {
                 name: $("#Name").val(),
@@ -282,12 +159,13 @@
                 customAddress: $("#CustomAddress").val()
             }, function (res) {
                 if (res.success) {
-                    $("#msgSuccess").text(res.message).fadeIn().delay(2000).fadeOut();
+                    $("#msgSuccess").text(res.message).delay(2500).fadeOut(400, function () { $(this).text("").removeAttr("style"); });
                     $("#Name, #EmployeeId, #CustomAddress").val("");
                     $("#AddressType").val("Office").trigger("change");
+                    $("#Name").trigger("focus");
                     GetParticipants();
                 } else {
-                    $("#msgError").text(res.message).fadeIn().delay(2000).fadeOut();
+                    $("#msgError").text(res.message).delay(3500).fadeOut(400, function () { $(this).text("").removeAttr("style"); });
                 }
             });
         });
@@ -301,31 +179,31 @@
                     updateParticipantsScroll();
                 }
             });
-             $.post("/Dashboard/DeleteParticipantViews", { name: currentName }, function (res) {
+            $.post("/Dashboard/DeleteParticipantViews", { name: currentName }, function (res) {
                 if (res.success) {
                     row.remove();
                     updateParticipantsScroll();
                 }
             });
         });
-         $("#modalUsersTable").on("click", ".editBtn", function () {
+
+        $("#modalUsersTable").on("click", ".editBtn", function () {
             var row = $(this).closest("tr");
             var TableId = row.data("id");
-            var currentName = row.find("td:first").text();
+            var nameCell = row.find("td:first");
+            if (nameCell.find("input").length) return; // already editing
+            var currentName = nameCell.text();
 
             // Replace cell text with input
-            var input = $("<input type='text' class='form-control form-control-sm' style='width:150px; margin-right:160px;' />")
-            .val(currentName);
+            var input = $("<input type='text' class='form-control form-control-sm' maxlength='50' />").val(currentName);
+            nameCell.html(input);
+            input.trigger("focus").trigger("select");
 
-            var wrapper = $("<div></div>").css({
-                display: "flex",
-                justifyContent: "flex-end", // align to right
-                width: "100%"
-            }).append(input);
-
-            row.find("td:first").html(wrapper);
-            input.focus();
-
+            // Enter saves, Escape cancels
+            input.on("keydown", function (ev) {
+                if (ev.key === "Enter") { ev.preventDefault(); this.blur(); }
+                if (ev.key === "Escape") { input.off("blur"); nameCell.text(currentName); }
+            });
 
             // On blur, save automatically
             input.on("blur", function () {
@@ -338,27 +216,23 @@
                     success: function (response) {
                         if (response.success) {
                             // Replace input with updated text
-                            row.find("td:first").text(newName);
+                            nameCell.text(newName).attr("data-initials", initials(newName));
                         } else {
                             alert(response.message);
                             // revert back to old name if failed
-                            row.find("td:first").text(currentName);
+                            nameCell.text(currentName);
                         }
                     },
                     error: function () {
                         alert("Error updating participant.");
-                        row.find("td:first").text(currentName);
+                        nameCell.text(currentName);
                     }
                 });
 
-                 $.post("/Dashboard/EditParticipantView", { name: newName , oldName:currentName }, function (res) {
-                if (res.success){};
-            });
-                
+                $.post("/Dashboard/EditParticipantView", { name: newName, oldName: currentName }, function (res) {
+                    if (res.success) { };
+                });
             });
         });
-
     </script>
-
-</body>
-</html>
+}
